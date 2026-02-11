@@ -10,14 +10,16 @@ class Node:
     self.state = []
     self.h = 0 #cost to goal which will be different depending on what search
     self.g = 0 #current cost 
+
 class Problem:
   def __init__(self, choice = 1):
     self.initialNode = Node()
     self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-    queue = []  #will be the queue for our problem
+    self.queue = []  #will be the queue of nodes for our problem
 
     if choice == 1:
-      self.initialState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+      self.initialNode.state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+      self.queue.append(self.initialNode)
 
     elif choice == 2:
       numsEntered = set() #set to keep track of entered nums
@@ -31,19 +33,32 @@ class Problem:
           numsEntered.add(num)
           currRow.append(num)
         self.initialNode.state.append(currRow)
-
+      self.queue.append(self.initialNode)
     else:
       raise Exception("Invalid Option, Program Terminating")
 
 def general_search(problem: Problem, queueing_funcion):
-  if problem.initialNode.state == problem.goalState:
-    print("Goal State Reached")
-    print(f"{queueing_funcion} search was used to find goal state")
-    print(f"Cost: {problem.initialNode.g}")
+
+  #Implement first way to make the queue and nodes
+  nodes = ucs(problem.queue.pop()) #should only be one node at this line which is our initial node
+  
+  #Must find a way to keep track of previous states so that we do not revisit them using a set, perhaps with tuples
+
+  while(True):
+    if len(problem.queue) == 0:
+      return -1
+  
+    node = nodes.pop(0)
+
+    if node.state == problem.goalState:
+      return node
+    
+    nodes = ucs(nodes, )
 
 #enqueueing for bfs or uniform search cost since h(n) is hardcoded to 0 (FIFO)
-def ucs():
+def ucs(node: Node):
   print("I'm Uniformed Search Cost Search")
+  
   
 def a_star_misplaced():
   print("I'm A* Mispalced Tile Heuristic Search")
