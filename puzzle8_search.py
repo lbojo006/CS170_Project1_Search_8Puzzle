@@ -6,15 +6,18 @@
 
 #must keep track of nodes so that we know how we got to a state 
 class Node:
-  def __init__(self):
-    self.state = []
-    self.h = 0 #cost to goal which will be different depending on what search
-    self.g = 0 #current cost 
+  def __init__(self, state = None, h = 0, g = 0, parent = None):
+    if state is None:
+      state = []
+    self.state = state
+    self.h = h #cost to goal which will be different depending on what search
+    self.g = g #current cost 
+    self.parent = parent #add parent to keep track of our path
 
 class Problem:
   def __init__(self, choice = 1):
     self.initialNode = Node()
-    self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\
+    self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
 
     if choice == 1:
       self.initialNode.state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
@@ -36,7 +39,7 @@ class Problem:
 
 def general_search(problem: Problem, queueing_funcion):
   visited = set()
-  nodes = []
+  nodes = [problem.initialNode]
 
   while(True):
     if len(nodes) == 0:
@@ -50,15 +53,17 @@ def general_search(problem: Problem, queueing_funcion):
 
     visited.add(tuple_state)
 
-    if node.state == problem.goalState:
+    if node.state == problem.goalState: #If we reach our goal state
+      print(f"This was the cost of the solution: {node.g}")
       return node
     
-    children = expand(node, nodes, visited)
+    children = expand(node, visited)
     
-    for child in children:
-      nodes.append(child)
+    nodes = queueing_funcion(nodes, children)
     
-def expand(node: Node, nodes, visited):
+def expand(node: Node, visited):
+  children = []
+
   emptyCoord = 0,0
   for i in range (0, len(node.state)):
     for j in range (0, len(node.state[0])):
@@ -75,11 +80,25 @@ def expand(node: Node, nodes, visited):
     newCol = col + moves[i][1]
 
     if newRow >= 0 and newRow < len(node.state) and newCol >= 0 and newCol < len(node.state[0]): #this will take care of any size of puzzle
-      print("finish logic for making new states an expanding later")
+      
+      newState = [r[:] for r in node.state] #make a proper deep copy of state
+
+      newState[row][col] = newState[newRow][newCol] #move the tile onto the empty tile
+      newState[newRow][newCol] = 0
+
+      stateTuple = tuple(tuple(r) for r in newState) #conver into a hashable state
+
+      if stateTuple not in visited: 
+        newNode = Node(newState, 0, node.g + 1, node) #add cost to the newnode via g but don't change h
+        children.append(newNode)
+
+  return children
+
 
 #enqueueing for bfs or uniform search cost since h(n) is hardcoded to 0 (FIFO)
-def ucs(node: Node):
+def ucs(nodes, children):
   print("I'm Uniformed Search Cost Search")
+  return nodes + children #just adds all possible children to the queue 
   
 def a_star_misplaced():
   print("I'm A* Mispalced Tile Heuristic Search")
@@ -87,6 +106,8 @@ def a_star_misplaced():
 def a_star_manhattan():
   print("I'm A* Manhattan Distance Heuristic Search")
 
+def printPath(node):
+  path = []
 
 #Main
 
@@ -94,4 +115,9 @@ choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle 
 
 p1 = Problem(choice)
 
-general_search(p1, "UCS")
+solution = general_search(p1, ucs)
+
+if solution == -1:
+    print("No solution found.")
+else:
+    print("Solution found!")
