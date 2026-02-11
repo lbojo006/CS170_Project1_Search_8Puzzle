@@ -1,4 +1,4 @@
-
+import time
 #Find a way to keep track of search trees via a state of a list of lists that has the 8 tiles and one empty block
 
 #keep track of previous states so that you do not restart and have infinite loops using sets of tuples maybe so that we can store them 
@@ -68,7 +68,7 @@ def expand(node: Node, visited):
   children = []
 
   emptyCoord = 0,0
-  for i in range (0, len(node.state)):
+  for i in range (0, len(node.state)): #looks for empty slot to move also adapts to any size puzzle
     for j in range (0, len(node.state[0])):
       if node.state[i][j] == 0:
         emptyCoord = i,j
@@ -103,14 +103,14 @@ def expand(node: Node, visited):
 def ucs(nodes, children):
   return nodes + children #just adds all possible children to the queue 
   
-def a_star_misplaced():
+def a_star_misplaced(nodes, children):
   print("I'm A* Mispalced Tile Heuristic Search")
 
-def a_star_manhattan():
+def a_star_manhattan(nodes, children):
   print("I'm A* Manhattan Distance Heuristic Search")
 
 def printPath(node: Node):
-  
+
   while(node.parent is not None):
     print("--Parent State--")
     for row in node.state:
@@ -123,9 +123,13 @@ choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle 
 
 p1 = Problem(choice)
 
+start = time.time()
 solution = general_search(p1, ucs)
+end = time.time()
 
 if solution == -1:
     print("No solution found.")
+    print(f"Seconds Taken to find no solution: {end - start}")
 else:
     print("Solution found!")
+    print(f"Seconds Taken to find Solution: {end - start}")
