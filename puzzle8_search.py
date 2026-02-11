@@ -53,7 +53,10 @@ def general_search(problem: Problem, queueing_funcion):
 
     visited.add(tuple_state)
 
+    print(f"Curr State {node.state}")
+
     if node.state == problem.goalState: #If we reach our goal state
+      print(node.state)
       print(f"This was the cost of the solution: {node.g}")
       return node
     
@@ -83,13 +86,19 @@ def expand(node: Node, visited):
       
       newState = [r[:] for r in node.state] #make a proper deep copy of state
 
+      print("Empty Block and New Block")
+      print("--------------")
+      print(node.state[row][col])
+      print(node.state[newRow][newCol])
+      print("--------------")
       newState[row][col] = newState[newRow][newCol] #move the tile onto the empty tile
-      newState[newRow][newCol] = 0
+      newState[newRow][newCol] = 0 
 
       stateTuple = tuple(tuple(r) for r in newState) #conver into a hashable state
 
       if stateTuple not in visited: 
         newNode = Node(newState, 0, node.g + 1, node) #add cost to the newnode via g but don't change h
+        print(newNode.state)
         children.append(newNode)
 
   return children
