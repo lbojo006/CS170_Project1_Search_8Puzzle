@@ -1,35 +1,58 @@
 
-#Find a way to keep track of search trees via a state of a of a list of list that has the 8 tiles and one empty block
+#Find a way to keep track of search trees via a state of a list of lists that has the 8 tiles and one empty block
 
-#keep track of previous states so that you do not restart and have infinite loops
+#keep track of previous states so that you do not restart and have infinite loops using sets of tuples maybe so that we can store them 
+#in a set
 
-class Problem:
-
-  initialState = [[]]
-  goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-
+#must keep track of nodes so that we know how we got to a state 
+class Node:
   def __init__(self):
-    print("Default Starting State")
-    self.initialState = [[1, 2, 3], [4, 5, 6], [8, 7, 0]] #Initial state for testing depth of 1
+    self.state = []
+    self.h = 0 #cost to goal which will be different depending on what search
+    self.g = 0 #current cost 
+class Problem:
+  def __init__(self, choice = 1):
+    self.initialNode = Node()
+    self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+    queue = []  #will be the queue for our problem
 
-  def __init__(self, choice):
     if choice == 1:
-      self.state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+      self.initialState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+
     elif choice == 2:
-      for i in range (0,7):
-        num = int(input("Enter numbers 1 - 8 at any order"))
-        #Finish implementing later
+      numsEntered = set() #set to keep track of entered nums
+      for i in range (0,3): # 3 by 3 state
+        currRow = []
+        for j in range (0,3):
+          num = int(input("Enter numbers 0 - 8 at any order: "))
+          while(num in numsEntered or num < 0 or num > 8):        #loop to validate input and state
+            print("Invalid or Already Entered Input Try Again: ")
+            num = int(input("Enter number 0 - 8 at any order: "))
+          numsEntered.add(num)
+          currRow.append(num)
+        self.initialNode.state.append(currRow)
 
     else:
-      print("Invalid Option, Program Terminating")
+      raise Exception("Invalid Option, Program Terminating")
 
+def general_search(problem: Problem, queueing_funcion):
+  if problem.initialNode.state == problem.goalState:
+    print("Goal State Reached")
+    print(f"{queueing_funcion} search was used to find goal state")
+    print(f"Cost: {problem.initialNode.g}")
 
+#enqueueing for bfs or uniform search cost since h(n) is hardcoded to 0 (FIFO)
+def ucs():
+  print("I'm Uniformed Search Cost Search")
+  
+def a_star_misplaced():
+  print("I'm A* Mispalced Tile Heuristic Search")
 
-def general_search(problem, queueing_funcion):
-  print("Hello I guess")
+def a_star_manhattan():
+  print("I'm A* Manhattan Distance Heuristic Search")
 
 choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle or '2' to create your own: "))
 
 p1 = Problem(choice)
 
-general_search()  
+general_search(p1, "UCS")
