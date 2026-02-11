@@ -14,12 +14,10 @@ class Node:
 class Problem:
   def __init__(self, choice = 1):
     self.initialNode = Node()
-    self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-    self.queue = []  #will be the queue of nodes for our problem
+    self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]\
 
     if choice == 1:
       self.initialNode.state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-      self.queue.append(self.initialNode)
 
     elif choice == 2:
       numsEntered = set() #set to keep track of entered nums
@@ -33,38 +31,64 @@ class Problem:
           numsEntered.add(num)
           currRow.append(num)
         self.initialNode.state.append(currRow)
-      self.queue.append(self.initialNode)
     else:
       raise Exception("Invalid Option, Program Terminating")
 
 def general_search(problem: Problem, queueing_funcion):
-
-  #Implement first way to make the queue and nodes
-  nodes = ucs(problem.queue.pop()) #should only be one node at this line which is our initial node
-  
-  #Must find a way to keep track of previous states so that we do not revisit them using a set, perhaps with tuples
+  visited = set()
+  nodes = []
 
   while(True):
-    if len(problem.queue) == 0:
+    if len(nodes) == 0:
       return -1
   
     node = nodes.pop(0)
+    tuple_state = tuple(tuple(row) for row in node.state)
+
+    if tuple_state in visited: #prevents from researching from a previous state
+      continue
+
+    visited.add(tuple_state)
 
     if node.state == problem.goalState:
       return node
     
-    nodes = ucs(nodes, )
+    children = expand(node, nodes, visited)
+    
+    for child in children:
+      nodes.append(child)
+    
+def expand(node: Node, nodes, visited):
+  emptyCoord = 0,0
+  for i in range (0, len(node.state)):
+    for j in range (0, len(node.state[0])):
+      if node.state[i][j] == 0:
+        emptyCoord = i,j
+
+            #down   #right   #up    #left
+  moves = [[1, 0], [0, 1], [-1, 0], [0, -1]]
+  #After we find the empty slot we can only move in 4 directions
+  for i in range (0, 4):
+    row = emptyCoord[0]
+    col = emptyCoord[1]
+    newRow = row + moves[i][0]
+    newCol = col + moves[i][1]
+
+    if newRow >= 0 and newRow < len(node.state) and newCol >= 0 and newCol < len(node.state[0]): #this will take care of any size of puzzle
+      print("finish logic for making new states an expanding later")
 
 #enqueueing for bfs or uniform search cost since h(n) is hardcoded to 0 (FIFO)
 def ucs(node: Node):
   print("I'm Uniformed Search Cost Search")
-  
   
 def a_star_misplaced():
   print("I'm A* Mispalced Tile Heuristic Search")
 
 def a_star_manhattan():
   print("I'm A* Manhattan Distance Heuristic Search")
+
+
+#Main
 
 choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle or '2' to create your own: "))
 
