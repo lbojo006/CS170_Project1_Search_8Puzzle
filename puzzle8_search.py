@@ -56,9 +56,9 @@ def general_search(problem: Problem, queueing_funcion):
     visited.add(tuple_state)
 
     if node.state == problem.goalState: #If we reach our goal state
-      print("--------------------New Section ----------------------")
       printPath(node)
-      print(f"This was the cost of the solution: {node.g}")
+      print(f"This was the cost of the solution g(n): {node.g}")
+      print(f"This was the nodes depth: {node.depth}")
       return node
     
     children = expand(node, visited)
@@ -94,7 +94,6 @@ def expand(node: Node, visited):
 
       if stateTuple not in visited: 
         newNode = Node(newState, 0, node.g + 1, node, 0, node.depth + 1) #add cost to the newnode via g but don't change h
-        print(newNode.state)
         children.append(newNode)
 
   return children
@@ -161,10 +160,10 @@ def tile_distance(row, col, num):
 
   return distance
 
-def printPath(node: Node):
+def printPath(node: Node): #Function to print our path (does it backwards though)
 
   while(node.parent is not None):
-    print("--Parent State--")
+    print("-----------")
     for row in node.state:
       print(row)
     node = node.parent
@@ -175,14 +174,19 @@ choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle 
 
 p1 = Problem(choice)
 
+print("Using Uniformed Search Cost")
 start = time.time()
 solution = general_search(p1, ucs)
 end = time.time()
+print("------------------------------")
 
+print("Using A* Misplaced Tile")
 startMisplaced = time.time()
 solution1 = general_search(p1, a_star_misplaced)
 endMisplaced = time.time()
+print("------------------------------")
 
+print("Using A* Manhattan")
 startManhattan = time.time()
 solution2 = general_search(p1, a_star_manhattan)
 endManhattan = time.time()
@@ -207,4 +211,4 @@ if solution2 == -1:
   print(f"Seconds Taken to find no solution via A* Manhattan Tile: {endManhattan - startManhattan}")
 else:
   print("Solution found!")
-  print(f"Seconds Taken to find Solution via A* Manhattan Tile: {endManhattan - startManhattan}")
+  print(f"Seconds Taken to find Solution via A* Manhattan: {endManhattan - startManhattan}")
