@@ -72,7 +72,7 @@ def expand(node: Node, visited):
       if node.state[i][j] == 0:
         emptyCoord = i,j
 
-            #down   #right   #up    #left
+        #go down  go right  go up    go left
   moves = [[1, 0], [0, 1], [-1, 0], [0, -1]]
   #After we find the empty slot we can only move in 4 directions
   for i in range (0, 4):
@@ -103,7 +103,15 @@ def ucs(nodes, children):
   return nodes + children #just adds all possible children to the queue 
   
 def a_star_misplaced(nodes, children):
-  print("I'm A* Mispalced Tile Heuristic Search")
+  #Expand function which we call before passing in children to queueing will only have 4 possible states so we only need to check
+  #which is the cheapest of the four I believe
+  goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+
+  for state in children:
+    #Finish Soon
+    print("Hi")
+
+  return None
 
 def a_star_manhattan(nodes, children):
   print("I'm A* Manhattan Distance Heuristic Search")
@@ -123,7 +131,7 @@ choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle 
 p1 = Problem(choice)
 
 start = time.time()
-solution = general_search(p1, ucs)
+solution = general_search(p1, a_star_misplaced)
 end = time.time()
 
 if solution == -1:
