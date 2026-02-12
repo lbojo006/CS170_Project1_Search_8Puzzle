@@ -83,12 +83,12 @@ def expand(node: Node, visited):
 
     if newRow >= 0 and newRow < len(node.state) and newCol >= 0 and newCol < len(node.state[0]): #this will take care of any size of puzzle
       
-      newState = [r[:] for r in node.state] #make a proper deep copy of state
+      newState = [row[:] for row in node.state] #make a proper deep copy of state
 
       newState[row][col] = newState[newRow][newCol] #move the tile onto the empty tile
       newState[newRow][newCol] = 0 
 
-      stateTuple = tuple(tuple(r) for r in newState) #conver into a hashable state
+      stateTuple = tuple(tuple(row) for row in newState) #conver into a hashable state
 
       if stateTuple not in visited: 
         newNode = Node(newState, 0, node.g + 1, node) #add cost to the newnode via g but don't change h
@@ -97,7 +97,6 @@ def expand(node: Node, visited):
 
   return children
 
-
 #enqueueing for bfs or uniform search cost since h(n) is hardcoded to 0 (FIFO)
 def ucs(nodes, children):
   return nodes + children #just adds all possible children to the queue 
@@ -105,13 +104,21 @@ def ucs(nodes, children):
 def a_star_misplaced(nodes, children):
   #Expand function which we call before passing in children to queueing will only have 4 possible states so we only need to check
   #which is the cheapest of the four I believe
-  goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+  goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]] #change for different size puzzles
+  stateWithTuple = []
 
-  for state in children:
-    #Finish Soon
-    print("Hi")
+  for child in children: #runs maximum 4 times if a parent has 4 children
+    misplacedTiles = 0
 
-  return None
+    for i in range(0, len(child.state)):
+      for j in range(0, len(child.state[0])):
+        if child.state[i][j] != goalState[i][j]:
+          misplacedTiles += 1
+    stateWithTuple.append(tuple(child.state, misplacedTiles))
+
+  stateWithTuple.sort()
+
+  return nodes # + something
 
 def a_star_manhattan(nodes, children):
   print("I'm A* Manhattan Distance Heuristic Search")
