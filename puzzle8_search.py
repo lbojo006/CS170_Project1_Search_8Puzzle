@@ -20,8 +20,7 @@ class Problem:
     self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
 
     if choice == 1:
-      # self.initialNode.state = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
-      self.initialNode.state = [[3, 4, 5], [7, 6, 2], [1, 8, 0]]
+      self.initialNode.state = [[0, 2, 3], [4, 5, 6], [7, 8, 1]] #no solution test case
 
     elif choice == 2:
       numsEntered = set() #set to keep track of entered nums
