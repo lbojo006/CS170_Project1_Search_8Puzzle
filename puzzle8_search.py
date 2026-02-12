@@ -6,13 +6,15 @@ import time
 
 #must keep track of nodes so that we know how we got to a state 
 class Node:
-  def __init__(self, state = None, h = 0, g = 0, parent = None):
+  def __init__(self, state = None, h = 0, g = 0, parent = None, f = 0, depth = 0):
     if state is None:
       state = []
     self.state = state
     self.h = h #cost to goal which will be different depending on what search
     self.g = g #current cost 
-    self.parent = parent #add parent to keep track of our path
+    self.f = f
+    self.parent = parent #add parent to keep track of our pats
+    self.depth = depth
 
 class Problem:
   def __init__(self, choice = 1):
@@ -91,7 +93,7 @@ def expand(node: Node, visited):
       stateTuple = tuple(tuple(row) for row in newState) #conver into a hashable state
 
       if stateTuple not in visited: 
-        newNode = Node(newState, 0, node.g + 1, node) #add cost to the newnode via g but don't change h
+        newNode = Node(newState, 0, node.g + 1, node, 0, node.depth + 1) #add cost to the newnode via g but don't change h
         print(newNode.state)
         children.append(newNode)
 
@@ -115,16 +117,49 @@ def a_star_misplaced(nodes, children):
           misplacedTiles += 1
 
     child.h = misplacedTiles 
-    child.g = child.g + misplacedTiles
-
+    child.f = child.h + child.g
     nodes.append(child)
-
-  #now how do we put the cheapest nodes in front
+  
+  #sort using labmda 
+  nodes.sort(key=lambda node: node.f)
 
   return nodes
 
 def a_star_manhattan(nodes, children):
-  print("I'm A* Manhattan Distance Heuristic Search")
+  
+  for child in children: #runs maximum 4 times if a parent has 4 children
+    distance = 0
+
+    #Add the distance of a tile to it's correct position to h(n)
+    for row in range(0, len(child.state)): #runs max 9 times for 8 puzzle
+      for col in range(0, len(child.state[0])):
+        if child.state[row][col] != 0:
+          distance += tile_distance(row, col, child.state[row][col])
+          
+    child.h = distance
+    child.f = child.h + child.g
+    nodes.append(child)
+  
+  #sort using labmda 
+  nodes.sort(key=lambda node: node.f)
+
+  return nodes
+
+def tile_distance(row, col, num):
+  goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]] #change for different size puzzles
+  distance = 0
+  x = 0
+  y = 0
+  for i in range(0, len(goalState)):
+    for j in range(0, len(goalState[0])):
+      if goalState[i][j] == num:
+        x = i
+        y = j
+
+  distance += abs(row - x)
+  distance += abs(col - y)
+
+  return distance
 
 def printPath(node: Node):
 
@@ -141,12 +176,35 @@ choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle 
 p1 = Problem(choice)
 
 start = time.time()
-solution = general_search(p1, a_star_misplaced)
+solution = general_search(p1, ucs)
 end = time.time()
 
+startMisplaced = time.time()
+solution1 = general_search(p1, a_star_misplaced)
+endMisplaced = time.time()
+
+startManhattan = time.time()
+solution2 = general_search(p1, a_star_manhattan)
+endManhattan = time.time()
+
 if solution == -1:
-    print("No solution found.")
-    print(f"Seconds Taken to find no solution: {end - start}")
+  print("No solution found.")
+  print(f"Seconds Taken to find no solution via UCS: {end - start}")
+    
 else:
-    print("Solution found!")
-    print(f"Seconds Taken to find Solution: {end - start}")
+  print("Solution found!")
+  print(f"Seconds Taken to find Solution via UCS: {end - start}")
+
+if solution1 == -1:
+  print("No Solution Found")
+  print(f"Seconds Taken to find no solution via A* Misplaced Tile: {endMisplaced - startMisplaced}")
+else:
+  print("Solution found!")
+  print(f"Seconds Taken to find Solution via A* Misplaced Tile: {endMisplaced - startMisplaced}")
+
+if solution2 == -1:
+  print("No Solution Found")
+  print(f"Seconds Taken to find no solution via A* Manhattan Tile: {endManhattan - startManhattan}")
+else:
+  print("Solution found!")
+  print(f"Seconds Taken to find Solution via A* Manhattan Tile: {endManhattan - startManhattan}")
