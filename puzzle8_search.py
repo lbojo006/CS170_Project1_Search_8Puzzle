@@ -105,20 +105,23 @@ def a_star_misplaced(nodes, children):
   #Expand function which we call before passing in children to queueing will only have 4 possible states so we only need to check
   #which is the cheapest of the four I believe
   goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]] #change for different size puzzles
-  stateWithTuple = []
 
   for child in children: #runs maximum 4 times if a parent has 4 children
     misplacedTiles = 0
 
-    for i in range(0, len(child.state)):
+    for i in range(0, len(child.state)): #runs max 9 times for 8 puzzle
       for j in range(0, len(child.state[0])):
-        if child.state[i][j] != goalState[i][j]:
+        if child.state[i][j] != goalState[i][j] and child.state != 0:
           misplacedTiles += 1
-    stateWithTuple.append(tuple(child.state, misplacedTiles))
 
-  stateWithTuple.sort()
+    child.h = misplacedTiles 
+    child.g = child.g + misplacedTiles
 
-  return nodes # + something
+    nodes.append(child)
+
+  #now how do we put the cheapest nodes in front
+
+  return nodes
 
 def a_star_manhattan(nodes, children):
   print("I'm A* Manhattan Distance Heuristic Search")
