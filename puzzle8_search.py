@@ -118,7 +118,7 @@ def a_star_misplaced(nodes, children):
 
     for i in range(0, len(child.state)): #runs max 9 times for 8 puzzle
       for j in range(0, len(child.state[0])):
-        if child.state[i][j] != goalState[i][j] and child.state != 0:
+        if child.state[i][j] != goalState[i][j] and child.state[i][j] != 0:
           misplacedTiles += 1
 
     child.h = misplacedTiles 
