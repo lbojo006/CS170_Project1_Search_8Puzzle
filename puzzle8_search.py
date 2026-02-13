@@ -1,3 +1,4 @@
+import copy
 import time
 #Find a way to keep track of search trees via a state of a list of lists that has the 8 tiles and one empty block
 
@@ -20,6 +21,9 @@ class Problem:
   def __init__(self, choice = 1):
     self.initialNode = Node()
     self.goalState = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
+    self.maxQueueSize = 1
+    self.numOfNodesExpanded = 0
+    self.FinalNode = Node()
 
     if choice == 1:
       self.initialNode.state = [[0, 2, 3], [4, 5, 6], [7, 8, 1]] #no solution test case
@@ -28,8 +32,9 @@ class Problem:
       numsEntered = set() #set to keep track of entered nums
       for i in range (0,3): # 3 by 3 state
         currRow = []
+        print(f"Enter Row {i + 1}: ", end="")
         for j in range (0,3):
-          num = int(input("Enter numbers 0 - 8 at any order: "))
+          num = int(input()) #must input one by one
           while(num in numsEntered or num < 0 or num > 8):        #loop to validate input and state
             print("Invalid or Already Entered Input Try Again: ")
             num = int(input("Enter number 0 - 8 at any order: "))
@@ -56,14 +61,15 @@ def general_search(problem: Problem, queueing_funcion):
     visited.add(tuple_state)
 
     if node.state == problem.goalState: #If we reach our goal state
-      printPath(node)
-      print(f"This was the cost of the solution g(n): {node.g}")
-      print(f"This was the nodes depth: {node.depth}")
+      problem.FinalNode = node
+      problem.numOfNodesExpanded = len(visited)
       return node
     
     children = expand(node, visited)
     
     nodes = queueing_funcion(nodes, children)
+
+    problem.maxQueueSize = max(problem.maxQueueSize, len(nodes))
     
 def expand(node: Node, visited):
   children = []
@@ -85,7 +91,7 @@ def expand(node: Node, visited):
 
     if newRow >= 0 and newRow < len(node.state) and newCol >= 0 and newCol < len(node.state[0]): #this will take care of any size of puzzle
       
-      newState = [row[:] for row in node.state] #make a proper deep copy of state
+      newState = copy.deepcopy(node.state) #make a proper deep copy of state
 
       newState[row][col] = newState[newRow][newCol] #move the tile onto the empty tile
       newState[newRow][newCol] = 0 
@@ -173,42 +179,69 @@ def printPath(node: Node): #Function to print our path (does it backwards though
 choice = int(input("Welcome to my 8-puzzle solver, Enter '1' for default puzzle or '2' to create your own: "))
 
 p1 = Problem(choice)
+p2 = copy.deepcopy(p1) 
+p3 = copy.deepcopy(p1)
 
 print("Using Uniformed Search Cost")
 start = time.time()
 solution = general_search(p1, ucs)
 end = time.time()
+print("Printing It's Path: ")
+printPath(p1.FinalNode)
+print("-----------")
+for row in p1.initialNode.state:
+  print(row)
 print("------------------------------")
 
 print("Using A* Misplaced Tile")
 startMisplaced = time.time()
-solution1 = general_search(p1, a_star_misplaced)
+solution1 = general_search(p2, a_star_misplaced)
 endMisplaced = time.time()
+print("Printing It's Path: ")
+printPath(p2.FinalNode)
+print("-----------")
+for row in p2.initialNode.state:
+  print(row)
 print("------------------------------")
 
 print("Using A* Manhattan")
 startManhattan = time.time()
-solution2 = general_search(p1, a_star_manhattan)
+solution2 = general_search(p3, a_star_manhattan)
 endManhattan = time.time()
+print("Printing It's Path: ")
+printPath(p3.FinalNode)
+print("-----------")
+for row in p3.initialNode.state:
+  print(row)
+print("------------------------------")
 
 if solution == -1:
   print("No solution found.")
   print(f"Seconds Taken to find no solution via UCS: {end - start}")
     
 else:
-  print("Solution found!")
+  print("\n ----Solution found!----")
   print(f"Seconds Taken to find Solution via UCS: {end - start}")
+  print(f"Solution Depth was: {p1.FinalNode.depth}")
+  print(f"Number of Nodes Expanded: {p1.numOfNodesExpanded}")
+  print(f"Max Queue Size: {p1.maxQueueSize}")
 
 if solution1 == -1:
   print("No Solution Found")
   print(f"Seconds Taken to find no solution via A* Misplaced Tile: {endMisplaced - startMisplaced}")
 else:
-  print("Solution found!")
+  print("\n ----Solution found!----")
   print(f"Seconds Taken to find Solution via A* Misplaced Tile: {endMisplaced - startMisplaced}")
+  print(f"Solution Depth was: {p2.FinalNode.depth}")
+  print(f"Number of Nodes Expanded: {p2.numOfNodesExpanded}")
+  print(f"Max Queue Size: {p2.maxQueueSize}")
 
 if solution2 == -1:
-  print("No Solution Found")
+  print("\n No Solution Found")
   print(f"Seconds Taken to find no solution via A* Manhattan Tile: {endManhattan - startManhattan}")
 else:
-  print("Solution found!")
+  print("\n ----Solution found!----")
   print(f"Seconds Taken to find Solution via A* Manhattan: {endManhattan - startManhattan}")
+  print(f"Solution Depth was: {p3.FinalNode.depth}")
+  print(f"Number of Nodes Expanded: {p3.numOfNodesExpanded}")
+  print(f"Max Queue Size: {p3.maxQueueSize}")
