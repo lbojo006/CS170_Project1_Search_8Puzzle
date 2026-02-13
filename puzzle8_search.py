@@ -121,11 +121,12 @@ def a_star_misplaced(nodes, children):
         if child.state[i][j] != goalState[i][j] and child.state != 0:
           misplacedTiles += 1
 
-    child.g = misplacedTiles
+    child.h = misplacedTiles 
+    child.f = child.h + child.g
     nodes.append(child)
   
   #sort using labmda 
-  nodes.sort(key=lambda node: node.g)
+  nodes.sort(key=lambda node: node.f)
 
   return nodes
 
